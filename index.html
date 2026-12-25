@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Cuál fue mi mejor Valley?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070810;
+      --surface: rgba(16, 18, 32, 0.82);
+      --surface-strong: rgba(22, 25, 44, 0.94);
+      --border: rgba(139, 92, 246, 0.22);
+      --border-cyan: rgba(56, 189, 248, 0.35);
+      --text: #e6e9f4;
+      --muted: #9aa3bd;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.14), transparent 45%),
+                  radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.18), transparent 48%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    /* Barra superior de progreso (3 mensajes) */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      border-radius: 999px;
+      padding: 10px 16px;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 14px;
+      z-index: 10;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .step-pills {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .step-pill {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .step-pill:hover {
+      transform: scaleY(1.25);
+    }
+
+    .step-pill-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .step-pill.done .step-pill-fill,
+    .step-pill.active .step-pill-fill {
+      width: 100%;
+    }
+
+    .step-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--cyan);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+
+    /* Tarjeta principal de cada mensaje */
+    .message-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius);
+      padding: 34px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: fadeSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .message-card.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--border-cyan);
+      color: var(--cyan);
+      margin-bottom: 14px;
+    }
+
+    .badge.violet {
+      background: rgba(168, 85, 247, 0.15);
+      border-color: rgba(168, 85, 247, 0.4);
+      color: #d8b4fe;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 4.5vw, 2.7rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 30%, var(--cyan) 75%, var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 26px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .version-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    p {
+      margin-bottom: 14px;
+      color: var(--text);
+      font-size: 1.02rem;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .section-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin: 18px 0;
+    }
+
+    ul {
+      list-style: none;
+      margin: 12px 0 16px;
+      display: grid;
+      gap: 8px;
+    }
+
+    ul li {
+      position: relative;
+      padding-left: 20px;
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    ul li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 900;
+    }
+
+    ul.bugs li::before {
+      content: "✕";
+      color: var(--danger);
+    }
+
+    .verdict {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--violet);
+      background: rgba(168, 85, 247, 0.08);
+      border-radius: 0 12px 12px 0;
+      font-weight: 600;
+      color: #f3e8ff;
+    }
+
+    .cliffhanger {
+      text-align: center;
+      margin: 26px 0 10px;
+      padding: 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* Palabra secreta sutilmente camuflada */
+    .secret-whisper {
+      color: rgba(154, 163, 189, 0.42);
+      font-size: 0.85em;
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+      cursor: help;
+      user-select: all;
+    }
+
+    .secret-whisper:hover {
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+
+    /* Reveal final (Mensaje 3) */
+    .reveal-hero {
+      text-align: center;
+      padding: 32px 20px;
+      margin: 14px 0 24px;
+      border-radius: 18px;
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.12) 55%, rgba(7, 8, 16, 0.6));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.16), inset 0 0 30px rgba(168, 85, 247, 0.12);
+    }
+
+    .reveal-title {
+      font-size: clamp(2.1rem, 6vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 10%, #7dd3fc 55%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 20px rgba(56, 189, 248, 0.35));
+      margin: 6px 0;
+    }
+
+    .reveal-sub {
+      font-size: 1rem;
+      color: #bae6fd;
+      font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    .req-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 22px;
+      margin: 22px 0;
+    }
+
+    .req-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .req-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .req-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #070810;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      margin-top: 2px;
+    }
+
+    .warning-note {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      color: #fda4af;
+      font-weight: 600;
+    }
+
+    /* Botones de navegación */
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #070810;
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+      margin-left: auto;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(168, 85, 247, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .btn-discord {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 1.08rem;
+      background: linear-gradient(135deg, #5865F2, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(88, 101, 242, 0.4);
+      margin-top: 8px;
+    }
+
+    .btn-discord:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(88, 101, 242, 0.55);
+    }
+
+    .footer-sign {
+      text-align: center;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 600px) {
+      .message-card {
+        padding: 24px 18px;
+      }
+      .section-box {
+        padding: 16px;
+      }
+      .actions {
+        flex-direction: column-reverse;
+      }
+      .btn {
+        width: 100%;
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <main class="container">
+    <!-- Barra de progreso de los 3 mensajes -->
+    <nav class="stepper" aria-label="Progreso de la invitación">
+      <div class="step-pills">
+        <div class="step-pill active" onclick="goToStep(1)" title="Mensaje 1"><div class="step-pill-fill"></div></div>
+        <div class="step-pill" onclick="goToStep(2)" title="Mensaje 2"><div class="step-pill-fill"></div></div>
+        <div class="step-pill" onclick="goToStep(3)" title="Mensaje 3"><div class="step-pill-fill"></div></div>
+      </div>
+      <span class="step-label" id="stepLabel">MENSAJE 1 / 3</span>
+    </nav>
+
+    <!-- ==================== MENSAJE 1 ==================== -->
+    <section class="message-card active" id="step-1">
+      <span class="badge">Parte 1 de 3 · El origen</span>
+      <h1>¿Cuál fue mi mejor Valley?</h1>
+
+      <p>
+        Hola, buenas. <span class="muted">(Primero que nada, feliz Navidad para ti… bueno, no sé si será Navidad cuando leas esto, pero igual).</span>
+      </p>
+      <p>
+        Ya sabrás qué fecha es hoy. La verdad es que me siento muy contento —aunque también bastante cansado— el día de hoy.
+        Aquí quiero contarte más o menos cómo fue el desarrollo de mis Valleys y analizar cuál ha sido mi mejor creación, mi mejor Valley hasta ahora.
+        Así que vamos a partir desde el principio, con el primero de todos.
+      </p>
+
+      <div class="section-box">
+        <h2><span class="version-tag">v0.1</span> Valley of Souls 0.1</h2>
+        <p>
+          Partiendo desde el inicio, los primeros cambios realmente no fueron la gran cosa: modo Hardcore activado, Player Sleep, Lágrimas de Alma… el Día 5 tampoco fue la gran cosa. Sin embargo, hubo bastantes cosas que sí me costaron muchísimo en su desarrollo.
+        </p>
+        <p>
+          Por ejemplo, una de las creaciones que más me costó fue la <strong>Armadura de Netherite Ultra</strong>. Realmente ni siquiera estaba dentro de los cambios oficiales; la terminé metiendo porque los jugadores estaban aburridos.
+        </p>
+        <p>
+          Pero para mí, el cambio más interesante —y el que más trabajo me dio— fue el <strong>Dragón de Valley of Souls</strong>. Me costó bastante crearlo porque había que tener en cuenta demasiadas cosas: los jugadores, la cantidad de mecánicas que podían usar… <strong>¡eran 52 jugadores contra un solo dragón!</strong> Era una locura.
+        </p>
+        <p>
+          Para que te hagas una idea, las únicas personas que pudieron testear el dragón antes fuimos solo tres: yo y dos amigos míos, <strong>Peley y Rafa</strong>. Tuve que jugármela bastante para que saliera bien. Creo que al final quedó bastante decente, aunque siento que se pudo haber hecho mucho mejor; en ese momento recién estaba aprendiendo a crear addons, apenas estaba aprendiendo a editar entidades y ni siquiera sabía editar texturas.
+        </p>
+        <p>
+          Aun así, hay varias cosas de ese desarrollo que todavía me asombran haber logrado sin saber usar scripts, como los cambios en los tótems, quitar el loot de las estructuras o el doble cooldown de la Ender Pearl <span class="muted">(aunque bueno, ese último no lo hice yo, me lo pasó <strong>Convex</strong>)</span>.
+        </p>
+        <div class="verdict">
+          Para ser mi primera serie no estuvo tan mal y tenía cosas buenas como la dimensión, pero siendo objetivo: Valley of Souls 0.1 definitivamente NO es mi mejor Valley.
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h2><span class="version-tag">v0.3 &amp; v0.5</span> Valley of Souls 0.3 y 0.5</h2>
+        <p>
+          Las siguientes versiones fueron <strong>Valley of Souls 0.3 y 0.5</strong>. Estas fueron básicamente correcciones del primer addon: versiones mucho más optimizadas, refixeadas —incluso hice algunos <strong>Mob Arenas</strong> con esta versión—, con la dimensión arreglada y todos los cambios bien hechos.
+        </p>
+        <p>
+          Y es que, ¿para qué mentir? La primera serie y la primera versión estuvieron hechas con <strong>Command Blocks</strong>, que objetivamente son basura para hacer addons y series: arruinan el loot, dan errores, fallas críticas y mil problemas más. En estas versiones se arregló el End, varias recetas, los murciélagos ya funcionaban bien y la lluvia fue optimizada.
+        </p>
+        <p>
+          Además, traía la progresión de días que no se llegaron a ver en la serie, después del <strong>Día 55</strong>. Por ejemplo, había un <strong>evento de Halloween</strong> en una mansión donde tenías que entrar en grupos de 4 personas resolviendo puzles… y había Vindicators que, sorpresivamente, te hacían <em>one-shot</em>. Buen cambio, buenísimo. <span class="muted">(Sí, totalmente irónico).</span>
+        </p>
+        <div class="verdict">
+          En fin, eso era básicamente lo que traía esta versión. Fielmente, tampoco fue el mejor Valley. Vamos con el siguiente.
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="goToStep(2)">Continuar al Mensaje 2 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MENSAJE 2 ==================== -->
+    <section class="message-card" id="step-2">
+      <span class="badge">Parte 2 de 3 · La evolución</span>
+      <h1>El salto a Valley Dimensional</h1>
+
+      <div class="section-box">
+        <h2><span class="version-tag">v1.2</span> Valley Dimensional 1.2</h2>
+        <p>
+          El siguiente es el <strong>Valley Dimensional 1.2</strong>, la primera serie del Valley Dimensional, y aquí la cosa ya mejora muchísimo. Esta versión trajo un montón de contenido:
+        </p>
+        <ul>
+          <li><strong>Boomerangs</strong> y el <strong>Fast Totem</strong> mejorado.</li>
+          <li>Los Wardens dropeaban Sigilo.</li>
+          <li>Cambios en la generación del mundo y las cuevas.</li>
+          <li>Un nuevo sistema con <strong>más de 26 reliquias</strong>.</li>
+          <li>Nuevos bosses y nuevas mecánicas para los enemigos.</li>
+          <li>Un planeta nuevo: <strong>La Luna</strong>, con eventos como el <em>Auge de la Luna</em>, que traía nuevos mobs y nueva progresión.</li>
+          <li><strong>5 armas nuevas</strong>, un sistema de pesca en lava y una nueva mesa de crafteo.</li>
+        </ul>
+        <p>
+          Mientras que en Valley of Souls me demoré <strong>6 meses</strong> junto a Peley, en el Valley Dimensional me demoré cerca de <strong>1 año completo</strong> trabajando junto a dos compañeros de equipo: <strong>Peley y Apex</strong>. Fue muchísimo trabajo: agregar estructuras, retestear mobs, crear sistemas innovadores, ajustar la dificultad e incluso rehacer todas las herramientas vanilla para que pudieran picar los nuevos minerales del addon
+          <span class="secret-whisper" id="secretSpot" title="¿Encontraste algo?"></span>.
+        </p>
+        <p>
+          A simple vista parece un gran candidato a ser el mejor Valley… pero en realidad hubo bastantes errores que se sufrieron en su momento:
+        </p>
+        <ul class="bugs">
+          <li>La clase <strong>Minero</strong> tenía antorchas infinitas que dejaban de funcionar si el jugador las spameaba.</li>
+          <li>La detección de tótems era relativamente mala, porque no existía una detección normal y eran puros trucos improvisados.</li>
+          <li>Si un jugador tenía <strong>espacios en su gamertag</strong>, el addon no lo contemplaba y a veces hasta podían tepearse al vacío.</li>
+        </ul>
+        <div class="verdict">
+          Aun con todo eso, es un addon bastante sólido y podría ser candidato al mejor Valley. Pero todavía nos queda otra versión por delante.
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h2><span class="version-tag">v1.5 + DLC</span> Valley Dimensional 1.5</h2>
+        <p>
+          Aquí llegamos a <strong>Valley Dimensional 1.5</strong>: el addon que saqué para todo público y que incluía la versión base más el DLC. Esta versión fue prácticamente <strong>todo el addon refactorizado y armado desde cero</strong>, lo que significó una mejoría enorme. Traía:
+        </p>
+        <ul>
+          <li>Nuevas estructuras y nuevos ítems.</li>
+          <li>Mejores mochilas y un sistema de tótems mucho mejor.</li>
+          <li>Bolsas de bosses y loot compartido.</li>
+          <li>Más opciones y un modo de dificultad extra.</li>
+        </ul>
+      </div>
+
+      <div class="cliffhanger">
+        Objetivamente, este podría ser perfectamente el mejor Valley. Y tal vez para ti lo sea…<br /><br />
+        <span style="color: var(--cyan);">Pero si te estoy mandando esta página, es porque la realidad es que no, no lo es.</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="goToStep(1)">← Mensaje 1</button>
+        <button class="btn btn-primary" onclick="goToStep(3)">¿Entonces cuál es? →</button>
+      </div>
+    </section>
+
+    <!-- ==================== MENSAJE 3 ==================== -->
+    <section class="message-card" id="step-3">
+      <span class="badge violet">Parte 3 de 3 · Invitación oficial</span>
+
+      <p>
+        Y tú me vas a decir: <em>"¿Pero por qué, si no has sacado ninguna otra serie ni hay otro Valley?"</em>
+      </p>
+      <p>
+        Bueno, eso es mentira. Si estás leyendo esto es por dos razones:<br />
+        <strong>Primero</strong>, porque te conozco.<br />
+        <strong>Y segundo…</strong> porque estoy por sacar un nuevo Valley:
+      </p>
+
+      <div class="reveal-hero">
+        <span class="badge">Nueva Serie · Estás Invitado</span>
+        <div class="reveal-title">VALLEY OF SOULS 2</div>
+        <p class="reveal-sub">Si no estuvieras invitado, no te habría mandado este enlace.</p>
+      </div>
+
+      <p>
+        Ahora, ¿para qué mentirte? Tampoco mantengas las expectativas por las nubes. Tal vez no sea el mejor —ni de lejos—, porque realmente estoy obligado a hacerlo por una <strong>apuesta que hice con Staku</strong>. Es una serie que he hecho en <strong>menos de 30 días</strong>.
+      </p>
+      <p>
+        Aun así, creo que el addon está bastante limpio y quién sabe, podría llegar a ser el mejor… <strong>eso ya depende de ti.</strong>
+      </p>
+
+      <div class="req-box">
+        <h2 style="margin-top: 0; margin-bottom: 16px;">📌 Requisitos para participar</h2>
+
+        <div class="req-item">
+          <div class="req-num">1</div>
+          <div>
+            <strong>Envíame por MD la palabra secreta</strong> que dejé escondida en alguna parte de esta página.
+            <div class="muted" style="font-size: 0.9rem; margin-top: 4px;">
+              (Si te saltaste los mensajes anteriores, vuelve a leer con atención 👀)
+            </div>
+          </div>
+        </div>
+
+        <div class="req-item">
+          <div class="req-num">2</div>
+          <div>
+            <strong>Al terminar la serie, hazme una crítica</strong> —positiva o negativa— de inicio a fin. Se va a habilitar un canal y una página web donde será <strong>completamente anónima</strong>, así que podrás poner toda tu opinión sin problema.
+            <div class="warning-note">
+              Aviso desde ya: si no haces la crítica al final, no te voy a considerar para ningún otro proyecto. Es lo único que te pido.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        Podría soltarte algunos spoilers o contarte más cosas, pero creo que no sería lo mejor. Eso vas a tener que descubrirlo tú.
+      </p>
+
+      <a id="discordBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-discord">
+        🚀 Entrar al Servidor de Discord
+      </a>
+
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="goToStep(2)">← Volver al Mensaje 2</button>
+        <button class="btn btn-secondary" onclick="goToStep(1)">↺ Leer desde el inicio</button>
+      </div>
+
+      <p class="footer-sign">¡Ánimo y nos vemos! Adiós. 👋</p>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN RÁPIDA (EDITA ESTOS 2 DATOS ANTES DE SUBIR A GITHUB)
+    // =========================================================================
+    const CONFIG = {
+      // 1. Pega aquí el link de invitación de tu servidor de Discord:
+      DISCORD_LINK: "https://discord.gg/TU-INVITACION-AQUI",
+
+      // 2. Cambia aquí tu palabra secreta (aparece escondida sutilmente en el Mensaje 2):
+      PALABRA_SECRETA: "VACIO"
+    };
+    // =========================================================================
+
+    document.getElementById("discordBtn").href = CONFIG.DISCORD_LINK;
+    document.getElementById("secretSpot").textContent = ` [${CONFIG.PALABRA_SECRETA}]`;
+
+    let currentStep = 1;
+
+    function goToStep(step) {
+      currentStep = step;
+
+      document.querySelectorAll(".message-card").forEach((card, index) => {
+        card.classList.toggle("active", index + 1 === step);
+      });
+
+      document.querySelectorAll(".step-pill").forEach((pill, index) => {
+        pill.classList.toggle("done", index + 1 < step);
+        pill.classList.toggle("active", index + 1 === step);
+      });
+
+      document.getElementById("stepLabel").textContent = `MENSAJE ${step} / 3`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Partículas sutiles de almas / vacío en el fondo
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let width, height, particles;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 45 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.6,
+        vy: -(Math.random() * 0.45 + 0.15),
+        vx: (Math.random() - 0.5) * 0.25,
+        color: Math.random() > 0.45 ? "rgba(56, 189, 248, 0.5)" : "rgba(168, 85, 247, 0.45)"
+      }));
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    initParticles();
+    animate();
+  </script>
+</body>
+</html>
