@@ -618,9 +618,10 @@
         Podría soltarte algunos spoilers o contarte más cosas, pero creo que no sería lo mejor. Eso vas a tener que descubrirlo tú.
       </p>
 
-      <a id="discordBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-discord">
-        🚀 Entrar al Servidor de Discord
-      </a>
+      <div class="cliffhanger" style="margin-top: 20px; font-size: 1.02rem;">
+        📩 <strong>¿Listo para entrar?</strong><br />
+        <span style="color: var(--cyan); font-weight: 500;">Envíame la palabra secreta por MD en Discord para recibir el acceso al servidor.</span>
+      </div>
 
       <div class="actions">
         <button class="btn btn-secondary" onclick="goToStep(2)">← Volver al Mensaje 2</button>
@@ -633,14 +634,11 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN RÁPIDA (EDITA ESTOS 2 DATOS ANTES DE SUBIR A GITHUB)
+    // CONFIGURACIÓN RÁPIDA (EDITA TUS PALABRAS SECRETAS ANTES DE SUBIR A GITHUB)
     // =========================================================================
     const CONFIG = {
-      // 1. Pega aquí el link de invitación de tu servidor de Discord:
-      DISCORD_LINK: "https://discord.gg/TU-INVITACION-AQUI",
-
-      // 2. Lista de posibles palabras secretas (en cada recarga elige UNA al azar
-      //    y la esconde en un lugar aleatorio de todo el documento):
+      // Lista de posibles palabras secretas (en cada recarga elige UNA al azar
+      // y la esconde en un lugar aleatorio de todo el documento):
       PALABRAS_SECRETAS: [
         "pan",
         "roblox",
@@ -652,8 +650,6 @@
       ]
     };
     // =========================================================================
-
-    document.getElementById("discordBtn").href = CONFIG.DISCORD_LINK;
 
     // Elegir 1 palabra secreta al azar y 1 ubicación aleatoria en todo el texto
     const slots = document.querySelectorAll(".secret-slot");
